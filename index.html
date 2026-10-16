@@ -3,28 +3,28 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Nossa Antologia</title>
+    <meta name="description" content="Um lugar pequeno para guardar o que não cabe em mensagem.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#F5EDE3">
 
-    <!-- Favicon (O ícone que fica na aba do navegador) -->
     <link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg">
 
-    <!-- Meta Tags para ficar perfeito quando enviar o link no WhatsApp -->
     <meta property="og:title" content="Nossa Antologia">
     <meta property="og:description" content="Um lugar pequeno para guardar o que não cabe em mensagem.">
-    <!-- Aqui o link precisa ser o endereço completo da internet, por isso usei seu GitHub Pages -->
     <meta property="og:image" content="https://m4uricio-silv4.github.io/nossa_antologia/assets/img/capa.png">
     <meta property="og:url" content="https://m4uricio-silv4.github.io/nossa_antologia/">
     <meta property="og:type" content="website">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
-    <!-- Link para o arquivo CSS -->
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/extras.css">
 </head>
 
 <body>
@@ -41,8 +41,8 @@
                     <button class="btn" id="petalButton" type="button">Surpresa</button>
                 </div>
             </div>
-            <figure class="hero-photo" aria-label="Foto principal do casal">
-                <img src="assets/img/imagem8.jpeg" alt="Casal em um momento delicado">
+            <figure class="hero-photo">
+                <img src="assets/img/imagem8.jpeg" alt="Keliane e Mauricio juntos">
                 <figcaption class="photo-caption">
                     <strong>Keliane e Mauricio</strong>
                     <span>Onde a nossa história mora.</span>
@@ -56,7 +56,7 @@
             <a href="#cartas">Cartas</a>
             <a href="#memorias">Memórias</a>
             <a href="#capsula">Cápsula</a>
-            <button id="themeButton" type="button">Noite</button>
+            <button id="themeButton" type="button" aria-label="Alternar entre modo dia e noite">Noite</button>
         </nav>
 
         <section id="tempo" class="reveal visible">
@@ -66,12 +66,13 @@
                 <p>Este contador guarda o nosso começo. E a cada segundo que passa, eu tenho ainda mais certeza da minha
                     escolha.</p>
             </div>
-            <div class="timer" aria-live="polite">
+            <div class="timer" aria-label="Tempo juntos">
                 <div class="time-box"><b id="days">0</b><span>dias</span></div>
                 <div class="time-box"><b id="hours">00</b><span>horas</span></div>
                 <div class="time-box"><b id="minutes">00</b><span>minutos</span></div>
                 <div class="time-box"><b id="seconds">00</b><span>segundos</span></div>
             </div>
+            <p class="time-note" id="timeNote"></p>
         </section>
 
         <section id="motivos" class="reveal">
@@ -82,8 +83,8 @@
                     você.</p>
             </div>
             <div class="panel reason-panel">
-                <p class="reason-text" id="reasonText">Amo o jeito que você transforma dias comuns em lembranças que eu
-                    quero guardar.</p>
+                <p class="reason-text" id="reasonText" aria-live="polite">Amo o jeito que você transforma dias comuns em
+                    lembranças que eu quero guardar.</p>
                 <button class="btn primary" id="reasonButton" type="button">Novo motivo</button>
             </div>
         </section>
@@ -92,122 +93,11 @@
             <div class="section-title">
                 <p class="eyebrow">Nossos Manuscritos</p>
                 <h2>Do papel para a eternidade.</h2>
-                <p>Eu quis trazer cada um desses
-                    poemas para cá, para garantir que eles nunca se percam. Um acervo nosso que, com o passar do tempo,
-                    continuará crescendo.
-                </p>
+                <p>Eu quis trazer cada um desses poemas para cá, para garantir que eles nunca se percam. Um acervo nosso
+                    que, com o passar do tempo, continuará crescendo.</p>
             </div>
-            <article class="letter open">
-                <button type="button">Se Van Gogh Te Visse <span>+</span></button>
-                <div class="letter-body">
-                    <p
-                        style="text-align: right; font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; letter-spacing: 2px;">
-                        12 . 10 . 25</p>
-
-                    <p>Van Gogh podia amar as estrelas,<br>
-                        mas se ele te visse...<br>
-                        meu Deus, ele esqueceria o céu.</p>
-
-                    <p>Deixaria o pincel cair,<br>
-                        porque nenhum traço capturaria<br>
-                        o caos sereno dos teus olhos,<br>
-                        onde até o silêncio tem cor.</p>
-
-                    <p>E teu sorriso...<br>
-                        teu sorriso é o amanhecer das almas cansadas.<br>
-                        Tem o poder absurdo<br>
-                        de fazer a dor parecer arte,<br>
-                        de lembrar à vida<br>
-                        que ainda vale a pena ser vivida.</p>
-
-                    <p>Van Gogh pintava o que sentia,<br>
-                        mas se tivesse te encontrado,<br>
-                        teria entendido, enfim,<br>
-                        que há luzes que não se pintam<br>
-                        só se sentem.</p>
-
-                    <p
-                        style="text-align: right; font-family: var(--serif); font-size: 1.6rem; color: var(--wine); margin-top: 16px;">
-                        - M.</p>
-                </div>
-            </article>
-
-            <article class="letter">
-                <button type="button">Nos Dias Comuns <span>+</span></button>
-                <div class="letter-body">
-                    <p
-                        style="text-align: right; font-size: 0.85rem; color: var(--wine); margin-bottom: 16px; letter-spacing: 2px;">
-                        25 . 12 . 25</p>
-
-                    <p>Eu não te escolho só nos dias em que tudo brilha.<br>
-                        Eu te escolho nos dias comuns.<br>
-                        Nos dias em que não há grandes cenas.</p>
-
-                    <p>Eu te escolho quando a conversa é boba,<br>
-                        quando o assunto não leva a lugar nenhum<br>
-                        e, ainda assim, eu quero ficar.</p>
-
-                    <p>Eu te escolho no silêncio confortável,<br>
-                        quando não precisamos provar nada,<br>
-                        quando só existir ao lado já é suficiente.</p>
-
-                    <p>Eu não te amo apenas quando tudo é bonito.<br>
-                        Eu te amo quando é real.<br>
-                        No abraço que recarrega a alma<br>
-                        quando tudo pede pausa.<br>
-                        O meu melhor presente não veio embrulhado,<br>
-                        ele caminha ao meu lado, ajusta o passo, divide a vida.</p>
-
-                    <p>Enquanto o mundo celebra o extraordinário,<br>
-                        eu celebro a sorte simples e imensa<br>
-                        de ter <strong>VOCÊ</strong>.</p>
-
-                    <p><strong style="color: var(--wine);">Feliz Natal</strong>, meu amor.<br>
-                        Obrigado por ser, todos os dias,<br>
-                        o meu lugar favorito no mundo. ♡</p>
-
-                    <p
-                        style="text-align: right; font-family: var(--serif); font-size: 1.4rem; color: var(--wine); margin-top: 16px;">
-                        Ass: Mauricio</p>
-                </div>
-            </article>
-
-            <article class="letter">
-                <button type="button">Papel Manchado <span>+</span></button>
-                <div class="letter-body">
-
-                    <p style="text-align: right; font-size: 0.85rem; color: var(--wine); margin-bottom: 16px; letter-spacing: 2px;">
-                        12 . 06 . 26</p>
-
-                    <p>Escrevo neste papel manchado e envelhecido,<br>
-                        para eternizar o encontro de duas vidas.<br>
-                        O papel tem a cor de uma história antiga e rara,<br>
-                        mas o nosso amor é a novidade que o meu peito declara.</p>
-
-                    <p>Desde os nossos primeiros passos, os meses vêm passando,<br>
-                        e a cada novo dia, me vejo mais te admirando.<br>
-                        Encontrei em você a minha melhor poesia,<br>
-                        a rima perfeita que embala e acalma o meu dia a dia.</p>
-
-                    <p>Hoje a surpresa tem cheiro de doce e de aconchego,<br>
-                        tem o calor da chama e a promessa de um chamego.<br>
-                        Mas de todas as coisas que eu poderia te dar,<br>
-                        o meu amor por inteiro é o que escolho te entregar.</p>
-
-                    <p>Que a gente ainda tenha infinitos finais de tarde,<br>
-                        admirando o pôr do sol enquanto a cidade arde.<br>
-                        Que a nossa cumplicidade seja sempre a nossa bússola e guia,<br>
-                        transformando o silêncio e a rotina em pura magia.</p>
-
-                    <p>Guarde esta carta como um pedaço sincero de mim,<br>
-                        um lembrete de que o que estamos criando não tem fim.</p>
-
-                    <p><strong style="text-transform: uppercase; letter-spacing: 1px; color: var(--wine);">Você é o meu
-                            abrigo, a minha paz, a minha direção,<br>a dona incontestável do meu coração.</strong></p>
-
-                    <p style="margin-top: 16px;">Com todo o meu amor, para você, Keliane.</p>
-                </div>
-            </article>
+            <!-- As cartas são geradas a partir de assets/js/cartas.js -->
+            <div id="lettersList"></div>
         </section>
 
         <section id="memorias" class="reveal">
@@ -219,26 +109,25 @@
             </div>
             <div class="gallery">
                 <article class="memory large">
-                    <img src="assets/img/imagem3.jpeg" alt="Mãos dadas ao pôr do sol">
+                    <img src="assets/img/imagem3.jpeg" alt="Mãos dadas ao pôr do sol" loading="lazy" decoding="async">
                     <div><strong>O primeiro lugar seguro</strong><span>Aquele momento em que estar junto é como
                             lar.</span></div>
                 </article>
                 <article class="memory">
-                    <img src="assets/img/imagem10.jpeg" alt="Casal caminhando junto">
+                    <img src="assets/img/imagem10.jpeg" alt="Casal caminhando junto" loading="lazy" decoding="async">
                     <div><strong>Entre caminhos</strong><span>Mesmo quando a distância tentou, a vontade ficou
                             maior.</span></div>
                 </article>
                 <article class="memory">
-                    <img src="assets/img/imagem12.jpeg" alt="Mesa de celebração romântica">
+                    <img src="assets/img/imagem12.jpeg" alt="Mesa de celebração romântica" loading="lazy"
+                        decoding="async">
                     <div><strong>Nossos brindes</strong><span>Cada dia ao seu lado já é o maior motivo para
                             celebrar.</span></div>
                 </article>
             </div>
-
-            <div style="text-align: center; margin-top: 40px;">
+            <div class="center-action">
                 <a href="albuns.html" class="btn">Abrir todos os álbuns</a>
             </div>
-
         </section>
 
         <section id="poema" class="reveal">
@@ -256,16 +145,12 @@
                 <p class="eyebrow">Cápsula do tempo</p>
                 <h2>Uma mensagem que só abre na hora certa.</h2>
             </div>
-            <div class="capsule">
-                <div class="capsule-mark">
-                    <strong>Guardado para depois</strong>
-                </div>
+            <div class="capsule" id="capsuleBox">
+                <div class="capsule-mark"><strong>Guardado para depois</strong></div>
                 <div class="panel">
-                    <p class="capsule-state" id="capsuleText">
-                        Uma cartinha para você, que só poderá ser aberta em 17 de outubro de 2026. Até lá, ela fica
-                        guardada aqui, como um segredo nosso.
-                    </p>
-                    <div class="capsule-count" id="capsuleCount"></div>
+                    <p class="capsule-state" id="capsuleText">Uma cartinha para você, que só poderá ser aberta em 17 de
+                        outubro de 2026. Até lá, ela fica guardada aqui, como um segredo nosso.</p>
+                    <div class="capsule-count" id="capsuleCount" aria-live="off"></div>
                 </div>
             </div>
         </section>
@@ -276,48 +161,34 @@
         </section>
     </main>
 
+    <button class="to-top" id="toTop" type="button" aria-label="Voltar ao topo">↑</button>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <!-- REPRODUTOR DE MÚSICA (FITA CASSETE) -->
-    <div id="mixtape-overlay" class="lightbox-overlay">
+    <div id="mixtape-overlay" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Mixtape">
         <div class="mixtape-card">
             <button class="mixtape-close" id="closePlayerBtn" aria-label="Fechar">&times;</button>
-
             <div class="cassette-tape">
-                <div class="cassette-label">
-                    <small>Toques</small>
-                    <strong>Para Keliane</strong>
-                </div>
-                <div class="cassette-wheels">
-                    <span class="wheel"></span>
-                    <span class="wheel"></span>
-                </div>
+                <div class="cassette-label"><small>Toques</small><strong>Para Keliane</strong></div>
+                <div class="cassette-wheels"><span class="wheel"></span><span class="wheel"></span></div>
             </div>
-
             <h3 id="track-title" class="track-title">Selecione uma música</h3>
-
             <div class="player-controls">
-                <input type="range" id="progress-bar" class="progress-bar" value="0" max="100">
-                <div class="time-display">
-                    <span id="current-time">0:00</span>
-                    <span id="total-time">0:00</span>
-                </div>
-
+                <input type="range" id="progress-bar" class="progress-bar" value="0" max="100"
+                    aria-label="Progresso da música">
+                <div class="time-display"><span id="current-time">0:00</span><span id="total-time">0:00</span></div>
                 <div class="buttons-row">
-                    <button id="btn-loop" title="Repetir">🔁</button>
-                    <button id="btn-prev" title="Voltar">⏮</button>
-                    <button id="btn-play" class="play-main" title="Tocar/Pausar">▶</button>
-                    <button id="btn-next" title="Avançar">⏭</button>
+                    <button id="btn-loop" aria-label="Repetir música" title="Repetir">🔁</button>
+                    <button id="btn-prev" aria-label="Música anterior" title="Voltar">⏮</button>
+                    <button id="btn-play" class="play-main" aria-label="Tocar ou pausar" title="Tocar/Pausar">▶</button>
+                    <button id="btn-next" aria-label="Próxima música" title="Avançar">⏭</button>
                 </div>
             </div>
-
-            <ul class="playlist-list" id="playlist-list">
-                <!-- As músicas serão adicionadas aqui dinamicamente -->
-            </ul>
+            <ul class="playlist-list" id="playlist-list"></ul>
         </div>
     </div>
 
     <script src="assets/js/data.js"></script>
+    <script src="assets/js/cartas.js"></script>
     <script src="assets/js/app.js"></script>
 </body>
 

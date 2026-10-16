@@ -1,375 +1,363 @@
-const $ = (selector) => document.querySelector(selector);
-const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const pad = (v) => String(v).padStart(2, "0");
 
-function pad(value) {
-    return String(value).padStart(2, "0");
+/* Armazenamento seguro (não quebra se o navegador bloquear) */
+const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignora */ } }
+};
+
+/* ---------- TOAST & PÉTALAS ---------- */
+function showToast(message) {
+    const toast = $("#toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+function petals(amount = 28) {
+    for (let i = 0; i < amount; i++) {
+        const p = document.createElement("span");
+        p.className = "petal";
+        p.style.left = `${Math.random() * 100}vw`;
+        p.style.animationDelay = `${Math.random() * 0.9}s`;
+        p.style.setProperty("--drift", `${Math.random() * 160 - 80}px`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 4800);
+    }
+}
+
+/* ---------- CONTADOR ---------- */
+function calendarDiff(from, to) {
+    let months = (to.getFullYear() - from.getFullYear()) * 12 + (to.getMonth() - from.getMonth());
+    const anchor = new Date(from); anchor.setMonth(from.getMonth() + months);
+    if (anchor > to) months--;
+    return { years: Math.floor(months / 12), months: months % 12 };
 }
 
 function updateTimer() {
     const daysEl = $("#days");
-    // Trava de segurança: se não estiver na página inicial, ignora o timer
     if (!daysEl) return;
-
-    const diff = Math.max(0, Date.now() - CONFIG.startDate.getTime());
+    const start = CONFIG.startDate, now = new Date();
+    const diff = Math.max(0, now - start);
     daysEl.textContent = Math.floor(diff / 86400000);
     $("#hours").textContent = pad(Math.floor(diff / 3600000) % 24);
     $("#minutes").textContent = pad(Math.floor(diff / 60000) % 60);
     $("#seconds").textContent = pad(Math.floor(diff / 1000) % 60);
+
+    const note = $("#timeNote");
+    if (!note) return;
+    const { years, months } = calendarDiff(start, now);
+    const parts = [];
+    if (years) parts.push(`${years} ${years > 1 ? "anos" : "ano"}`);
+    if (months) parts.push(`${months} ${months > 1 ? "meses" : "mês"}`);
+    const day = start.getDate();
+    let next = new Date(now.getFullYear(), now.getMonth(), day);
+    if (next.getTime() + 86400000 <= now) next = new Date(now.getFullYear(), now.getMonth() + 1, day);
+    const left = Math.ceil((next - now) / 86400000);
+    const monthsary = (now.getDate() === day && now > start) ? "Hoje é dia 17: feliz mêsversário!"
+        : `Próximo mêsversário em ${left} ${left === 1 ? "dia" : "dias"}.`;
+    note.textContent = (parts.length ? `${parts.join(" e ")} juntos. ` : "") + monthsary;
+}
+
+/* Comemoração do 1 ano (uma vez por aparelho) */
+function checkAnniversary() {
+    if (!$("#days")) return;
+    const oneYear = new Date(CONFIG.startDate); oneYear.setFullYear(oneYear.getFullYear() + 1);
+    if (new Date() >= oneYear && !store.get("aniv1")) {
+        store.set("aniv1", "1");
+        setTimeout(() => { petals(60); showToast("Feliz 1 ano, meu amor! 💛"); }, 1200);
+    }
+}
+
+/* ---------- CÁPSULA ---------- */
+function renderCapsule(html) {
+    $("#capsuleText").innerHTML = html;
+    $("#capsuleBox").classList.add("opened");
+    if (!store.get("capsulaAberta")) {
+        store.set("capsulaAberta", "1");
+        petals(40);
+        showToast("A cápsula do tempo se abriu.");
+    }
 }
 
 function updateCapsule() {
     const count = $("#capsuleCount");
     if (!count) return;
+    const diff = CONFIG.capsuleDate - Date.now();
 
-    const now = Date.now();
-    const diff = CONFIG.capsuleDate.getTime() - now;
-
-    // QUANDO A CÁPSULA ESTIVER ABERTA (A data chegou)
     if (diff <= 0) {
-        // 1. Injeta o texto gigante na cápsula
-        $("#capsuleText").innerHTML = CONFIG.capsuleOpenText;
-        count.style.display = 'none'; // Esconde a área das pílulas de contagem
-
-        // 2. Remove a imagem lateral para o texto ter espaço para respirar
-        const capsuleMark = document.querySelector(".capsule-mark");
-        if (capsuleMark) capsuleMark.style.display = "none";
-
-        // 3. Muda o layout para 1 coluna só (tela cheia)
-        const capsuleContainer = document.querySelector(".capsule");
-        if (capsuleContainer) capsuleContainer.style.gridTemplateColumns = "1fr";
-
-        // 4. Libera a "Carta trancada" lá na seção de Cartas, mas SEM o texto gigante
-        const lockedLetter = $("#lockedLetter");
-        if (lockedLetter) lockedLetter.classList.remove("locked");
-
-        const lockedBody = $("#lockedBody");
-        if (lockedBody) {
-            lockedBody.innerHTML = "A cápsula do tempo foi revelada. Role a página até o final para ler o nosso capítulo especial.";
-        }
+        if (updateCapsule.done) return;
+        updateCapsule.done = true;
+        clearInterval(updateCapsule.timer);
+        if (CONFIG.capsuleOpenText) return renderCapsule(CONFIG.capsuleOpenText);
+        /* O texto fica em outro arquivo, só carregado quando a data chega */
+        const s = document.createElement("script");
+        s.src = "assets/js/capsula.js";
+        s.onload = () => renderCapsule(CONFIG.capsuleOpenText || "");
+        s.onerror = () => { $("#capsuleText").textContent = "A cápsula já pode abrir, mas o texto ainda não chegou. Tente de novo em instantes."; updateCapsule.done = false; };
+        document.head.appendChild(s);
         return;
     }
-
-    // ENQUANTO A CÁPSULA ESTIVER FECHADA (Contagem Regressiva)
-    const days = Math.floor(diff / 86400000);
-    const hours = Math.floor(diff / 3600000) % 24;
-    const minutes = Math.floor(diff / 60000) % 60;
-
-    count.innerHTML = `
-        <span class="pill">${days} dias</span>
-        <span class="pill">${pad(hours)} horas</span>
-        <span class="pill">${pad(minutes)} min</span>
-    `;
-
-    const lockedBody = $("#lockedBody");
-    if (lockedBody) lockedBody.textContent = `Ainda faltam ${days} dias para esta carta abrir.`;
+    const d = Math.floor(diff / 86400000), h = Math.floor(diff / 3600000) % 24, m = Math.floor(diff / 60000) % 60;
+    count.innerHTML = `<span class="pill">${d} dias</span><span class="pill">${pad(h)} horas</span><span class="pill">${pad(m)} min</span>`;
 }
 
-function showToast(message) {
-    const toast = $("#toast");
-    if (!toast) return;
-
-    toast.textContent = message;
-    toast.classList.add("show");
-    clearTimeout(showToast.timer);
-    showToast.timer = setTimeout(() => toast.classList.remove("show"), 2800);
-}
-
-function petals() {
-    for (let i = 0; i < 28; i += 1) {
-        const petal = document.createElement("span");
-        petal.className = "petal";
-        petal.style.left = `${Math.random() * 100}vw`;
-        petal.style.animationDelay = `${Math.random() * 0.9}s`;
-        petal.style.setProperty("--drift", `${Math.random() * 160 - 80}px`);
-        document.body.appendChild(petal);
-        setTimeout(() => petal.remove(), 4700);
-    }
-}
-
+/* ---------- CARTAS ---------- */
 function setupLetters() {
-    $$(".letter button").forEach((button) => {
-        button.addEventListener("click", () => {
-            const letter = button.closest(".letter");
-            const isLocked = letter.classList.contains("locked");
+    const list = $("#lettersList");
+    if (!list || typeof LETTERS === "undefined") return;
+    list.innerHTML = LETTERS.map((l, i) => `
+        <article class="letter${i === 0 ? " open" : ""}">
+            <button type="button" aria-expanded="${i === 0}" aria-controls="letter-${i}">${l.title}<span aria-hidden="true">+</span></button>
+            <div class="letter-body" id="letter-${i}">
+                <p class="letter-date">${l.date}</p>${l.body}<p class="letter-sign">${l.sign}</p>
+            </div>
+        </article>`).join("");
 
-            $$(".letter").forEach((item) => {
-                if (item !== letter) item.classList.remove("open");
-            });
-
-            letter.classList.toggle("open");
-            if (isLocked) showToast("Ela ainda está guardada para o futuro.");
-        });
-    });
-}
-
-function setupReason() {
-    const reasonBtn = $("#reasonButton");
-    if (!reasonBtn) return;
-
-    // Cria a nossa "sacola" de bilhetes vazia
-    let sacolaDeFrases = [];
-
-    reasonBtn.addEventListener("click", () => {
-
-        // Se a sacola estiver vazia (leu todas as frases), nós recarregamos!
-        if (sacolaDeFrases.length === 0) {
-            // Copia todas as frases do data.js para dentro da sacola
-            sacolaDeFrases = [...CONFIG.reasons];
-
-            // Embaralha as frases muito bem (Algoritmo de Fisher-Yates)
-            for (let i = sacolaDeFrases.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [sacolaDeFrases[i], sacolaDeFrases[j]] = [sacolaDeFrases[j], sacolaDeFrases[i]];
-            }
-
-            // Truque extra: Para não correr o risco da última frase lida 
-            // acabar sendo a primeira da nova sacola embaralhada:
-            const fraseAtual = $("#reasonText").textContent;
-            if (sacolaDeFrases[0] === fraseAtual && sacolaDeFrases.length > 1) {
-                sacolaDeFrases.push(sacolaDeFrases.shift()); // Joga pro fundo da sacola
-            }
+    list.addEventListener("click", (e) => {
+        const btn = e.target.closest(".letter > button");
+        if (!btn) return;
+        const letter = btn.parentElement;
+        const willOpen = !letter.classList.contains("open");
+        $$(".letter").forEach((x) => { x.classList.remove("open"); x.firstElementChild.setAttribute("aria-expanded", "false"); });
+        if (willOpen) {
+            letter.classList.add("open");
+            btn.setAttribute("aria-expanded", "true");
+            setTimeout(() => letter.scrollIntoView({ behavior: "smooth", block: "nearest" }), 120);
         }
-
-        // Tira o primeiro "bilhete" da sacola e mostra na tela
-        const fraseSorteada = sacolaDeFrases.shift();
-        $("#reasonText").textContent = fraseSorteada;
     });
 }
 
+/* ---------- MOTIVOS (sacola sem repetição) ---------- */
+function setupReason() {
+    const btn = $("#reasonButton");
+    if (!btn) return;
+    let bag = [];
+    btn.addEventListener("click", () => {
+        const el = $("#reasonText");
+        if (!bag.length) {
+            bag = [...CONFIG.reasons];
+            for (let i = bag.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [bag[i], bag[j]] = [bag[j], bag[i]];
+            }
+            if (bag[0] === el.textContent && bag.length > 1) bag.push(bag.shift());
+        }
+        el.textContent = bag.shift();
+    });
+}
+
+/* ---------- TEMA (lembra a escolha) ---------- */
 function setupTheme() {
-    const themeBtn = $("#themeButton");
-    if (!themeBtn) return;
-
-    themeBtn.addEventListener("click", () => {
-        const night = document.body.classList.toggle("is-night");
-        themeBtn.textContent = night ? "Dia" : "Noite";
+    const btn = $("#themeButton");
+    if (!btn) return;
+    const apply = (night) => {
+        document.body.classList.toggle("is-night", night);
+        btn.textContent = night ? "Dia" : "Noite";
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = night ? "#2C3540" : "#F5EDE3";
+    };
+    const saved = store.get("tema");
+    apply(saved ? saved === "noite" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+    btn.addEventListener("click", () => {
+        const night = !document.body.classList.contains("is-night");
+        apply(night);
+        store.set("tema", night ? "noite" : "dia");
     });
 }
 
+/* ---------- MIXTAPE ---------- */
 function setupCassette() {
-    const openBtn = $("#openPlayerBtn");
-    const overlay = $("#mixtape-overlay");
+    const openBtn = $("#openPlayerBtn"), overlay = $("#mixtape-overlay");
     if (!openBtn || !overlay) return;
 
-    const closeBtn = $("#closePlayerBtn");
-    const audio = new Audio();
-    const wheels = $$(".wheel");
+    const audio = new Audio(); audio.preload = "metadata";
+    const wheels = $$(".wheel"), title = $("#track-title"), bar = $("#progress-bar");
+    const cur = $("#current-time"), tot = $("#total-time");
+    const bPlay = $("#btn-play"), bPrev = $("#btn-prev"), bNext = $("#btn-next"), bLoop = $("#btn-loop");
+    const ul = $("#playlist-list");
+    let index = 0, playing = false;
 
-    // Controles da interface
-    const trackTitle = $("#track-title");
-    const progressBar = $("#progress-bar");
-    const currentTimeEl = $("#current-time");
-    const totalTimeEl = $("#total-time");
+    const fmt = (s) => isNaN(s) ? "0:00" : `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
 
-    // Botões
-    const btnPlay = $("#btn-play");
-    const btnPrev = $("#btn-prev");
-    const btnNext = $("#btn-next");
-    const btnLoop = $("#btn-loop");
-    const playlistUl = $("#playlist-list");
-
-    let currentIndex = 0;
-    let isPlaying = false;
-    let isLooping = false;
-
-    // 1. Criar a lista de músicas clicável
-    CONFIG.playlist.forEach((song, index) => {
+    CONFIG.playlist.forEach((song, i) => {
         const li = document.createElement("li");
-        li.textContent = song.title;
-        li.addEventListener("click", () => loadTrack(index, true));
-        playlistUl.appendChild(li);
+        li.textContent = song.title; li.tabIndex = 0;
+        const go = () => load(i, true);
+        li.addEventListener("click", go);
+        li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+        ul.appendChild(li);
     });
 
-    // 2. Carregar uma música
-    function loadTrack(index, playImmediately = false) {
-        currentIndex = index;
-        const song = CONFIG.playlist[currentIndex];
+    function setPlaying(state) {
+        playing = state;
+        bPlay.textContent = state ? "⏸" : "▶";
+        wheels.forEach((w) => w.classList.toggle("spinning", state));
+    }
+    function play() {
+        audio.play().then(() => setPlaying(true)).catch(() => { setPlaying(false); showToast("Não consegui tocar essa música agora."); });
+    }
+    function pause() { audio.pause(); setPlaying(false); }
 
-        audio.src = song.file;
-        trackTitle.textContent = song.title;
-
-        // Destacar a música na lista
-        $$(".playlist-list li").forEach((li, i) => {
-            li.classList.toggle("playing-now", i === currentIndex);
-        });
-
-        if (playImmediately) {
-            playTrack();
-        } else {
-            pauseTrack();
-        }
+    function load(i, autoplay) {
+        index = i;
+        const song = CONFIG.playlist[i];
+        audio.src = encodeURI(song.file);
+        title.textContent = song.title;
+        bar.value = 0; cur.textContent = "0:00"; tot.textContent = "0:00";
+        $$(".playlist-list li").forEach((li, n) => li.classList.toggle("playing-now", n === i));
+        if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: song.title, artist: "Para Keliane" });
+        autoplay ? play() : setPlaying(false);
     }
 
-    // 3. Play e Pause
-    function playTrack() {
-        audio.play().catch(() => showToast("Coloque os arquivos .mp3 na pasta assets/audio!"));
-        isPlaying = true;
-        btnPlay.textContent = "⏸"; // Ícone de Pause
-        wheels.forEach(w => w.classList.add("spinning"));
+    const next = () => load((index + 1) % CONFIG.playlist.length, true);
+    const prev = () => audio.currentTime > 3 ? (audio.currentTime = 0) : load((index - 1 + CONFIG.playlist.length) % CONFIG.playlist.length, true);
+
+    bPlay.addEventListener("click", () => playing ? pause() : play());
+    bNext.addEventListener("click", next);
+    bPrev.addEventListener("click", prev);
+    bLoop.addEventListener("click", () => {
+        audio.loop = !audio.loop;
+        bLoop.classList.toggle("active-loop", audio.loop);
+        bLoop.setAttribute("aria-pressed", audio.loop);
+        showToast(audio.loop ? "Música em repetição." : "Repetição desativada.");
+    });
+    if ("mediaSession" in navigator) {
+        navigator.mediaSession.setActionHandler("nexttrack", next);
+        navigator.mediaSession.setActionHandler("previoustrack", prev);
     }
 
-    function pauseTrack() {
-        audio.pause();
-        isPlaying = false;
-        btnPlay.textContent = "▶"; // Ícone de Play
-        wheels.forEach(w => w.classList.remove("spinning"));
-    }
+    audio.addEventListener("ended", () => { if (!audio.loop) next(); });
+    audio.addEventListener("error", () => { setPlaying(false); showToast(`Não achei o arquivo de "${CONFIG.playlist[index].title}".`); });
+    audio.addEventListener("loadedmetadata", () => { bar.max = audio.duration; tot.textContent = fmt(audio.duration); });
+    audio.addEventListener("timeupdate", () => { bar.value = audio.currentTime; cur.textContent = fmt(audio.currentTime); });
+    bar.addEventListener("input", () => { audio.currentTime = bar.value; });
 
-    btnPlay.addEventListener("click", () => {
-        if (!audio.src) loadTrack(0); // Carrega a primeira se não houver nenhuma
-        isPlaying ? pauseTrack() : playTrack();
-    });
+    const open = () => { overlay.classList.add("active"); $("#closePlayerBtn").focus(); };
+    const close = () => { overlay.classList.remove("active"); openBtn.focus(); };
+    openBtn.addEventListener("click", open);
+    $("#closePlayerBtn").addEventListener("click", close);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && overlay.classList.contains("active")) close(); });
 
-    // 4. Avançar e Retroceder
-    btnNext.addEventListener("click", () => {
-        let nextIndex = currentIndex + 1;
-        if (nextIndex >= CONFIG.playlist.length) nextIndex = 0; // Volta pra primeira
-        loadTrack(nextIndex, true);
-    });
-
-    btnPrev.addEventListener("click", () => {
-        // Se a música tocou mais de 3 segundos, volta pro começo dela. Se não, volta pra anterior.
-        if (audio.currentTime > 3) {
-            audio.currentTime = 0;
-        } else {
-            let prevIndex = currentIndex - 1;
-            if (prevIndex < 0) prevIndex = CONFIG.playlist.length - 1;
-            loadTrack(prevIndex, true);
-        }
-    });
-
-    // 5. Repetir (Loop)
-    btnLoop.addEventListener("click", () => {
-        isLooping = !isLooping;
-        audio.loop = isLooping;
-        btnLoop.classList.toggle("active-loop", isLooping);
-        showToast(isLooping ? "Música em repetição." : "Repetição desativada.");
-    });
-
-    // Ao terminar uma música, pular pra próxima (se não estiver em loop)
-    audio.addEventListener("ended", () => {
-        if (!isLooping) btnNext.click();
-    });
-
-    // 6. Barra de Progresso e Tempo
-    function formatTime(seconds) {
-        if (isNaN(seconds)) return "0:00";
-        const min = Math.floor(seconds / 60);
-        const sec = Math.floor(seconds % 60);
-        return `${min}:${pad(sec)}`;
-    }
-
-    audio.addEventListener("loadedmetadata", () => {
-        progressBar.max = audio.duration;
-        totalTimeEl.textContent = formatTime(audio.duration);
-    });
-
-    audio.addEventListener("timeupdate", () => {
-        progressBar.value = audio.currentTime;
-        currentTimeEl.textContent = formatTime(audio.currentTime);
-    });
-
-    // Arrastar a barra
-    progressBar.addEventListener("input", () => {
-        audio.currentTime = progressBar.value;
-    });
-
-    // 7. Lógica de Abrir/Fechar o Painel
-    openBtn.addEventListener("click", () => overlay.classList.add("active"));
-
-    closeBtn.addEventListener("click", () => overlay.classList.remove("active"));
-
-    // Fechar clicando fora do card (a música continua tocando!)
-    overlay.addEventListener("click", (e) => {
-        if (e.target === overlay) overlay.classList.remove("active");
-    });
-
-    // Inicializar carregando a primeira música (sem tocar)
-    loadTrack(0, false);
+    load(0, false);
 }
 
+/* ---------- REVEAL, TOPO, LIGHTBOX (álbuns) ---------- */
 function setupReveal() {
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("visible");
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.02 }); /* <-- O SEGREDO ESTÁ AQUI: Mudamos de 0.16 para 0.02 (2%) */
+    const items = $$(".reveal");
+    if (!("IntersectionObserver" in window)) return items.forEach((i) => i.classList.add("visible"));
+    const obs = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); }
+    }), { threshold: 0.02 });
+    items.forEach((i) => obs.observe(i));
+}
 
-    $$(".reveal").forEach((item) => observer.observe(item));
+function setupToTop() {
+    const btn = $("#toTop");
+    if (!btn) return;
+    window.addEventListener("scroll", () => btn.classList.toggle("show", window.scrollY > 900), { passive: true });
+    btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+}
+
+/* ---------- ÁLBUNS (gerados a partir de albuns.js) ---------- */
+const IMG = "assets/img/";
+const esc = (s = "") => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function setupAlbums() {
+    if (typeof ALBUMS === "undefined") return;
+    const grid = $("#albumGrid");
+    if (grid) {
+        grid.innerHTML = ALBUMS.map((a) => {
+            const n = a.fotos.length, first = IMG + a.fotos[0][0];
+            return `<a href="album.html?a=${a.id}" class="album-card">
+                <div class="album-cover"><img src="${IMG + (a.capa || a.fotos[0][0])}" data-fallback="${first}" alt="${esc(a.titulo)}" loading="lazy"></div>
+                <div class="album-info"><h3>${a.titulo}</h3><p>${a.descricao}</p><span class="pill">${n} ${n === 1 ? "foto" : "fotos"}</span></div></a>`;
+        }).join("");
+        /* Se a capa não existir, usa a primeira foto do álbum */
+        $$("#albumGrid img[data-fallback]").forEach((img) =>
+            img.addEventListener("error", () => { img.src = img.dataset.fallback; }, { once: true }));
+    }
+    const photos = $("#photoGrid");
+    if (!photos) return;
+    const album = ALBUMS.find((a) => a.id === new URLSearchParams(location.search).get("a"));
+    if (!album) { photos.innerHTML = '<p class="time-note">Não encontrei esse álbum. <a href="albuns.html"><u>Voltar para os álbuns</u></a></p>'; return; }
+    document.title = `${album.titulo} - Nossa Antologia`;
+    $("#albumTitle").textContent = album.titulo;
+    $("#albumIntro").textContent = album.intro || album.descricao;
+    photos.innerHTML = album.fotos.map(([file, alt, date, note]) => `
+        <figure class="photo-item"><img src="${IMG + file}" alt="${esc(alt)}" loading="lazy" decoding="async" tabindex="0">
+        <figcaption>${[date, note].filter(Boolean).join(" · ")}</figcaption></figure>`).join("");
 }
 
 function setupLightbox() {
-    const lightbox = document.getElementById('lightbox');
-    if (!lightbox) return;
-
-    const lightboxImg = document.getElementById('lightbox-img');
-    const lightboxCaption = document.getElementById('lightbox-caption');
-    const closeBtn = document.querySelector('.lightbox-close');
-    const photos = document.querySelectorAll('.photo-item img');
-
-    photos.forEach(img => {
-        img.addEventListener('click', () => {
-            lightboxImg.src = img.src;
-            const caption = img.nextElementSibling;
-            lightboxCaption.textContent = caption ? caption.textContent : '';
-            lightbox.classList.add('active');
-        });
-    });
-
-    const closeLightbox = () => {
-        lightbox.classList.remove('active');
+    const box = document.getElementById("lightbox");
+    if (!box) return;
+    const img = document.getElementById("lightbox-img"), cap = document.getElementById("lightbox-caption");
+    const photos = $$(".photo-item img");
+    let cur = 0, startX = 0;
+    const close = () => box.classList.remove("active");
+    const show = (i) => {
+        cur = (i + photos.length) % photos.length;
+        const p = photos[cur];
+        img.src = p.src; img.alt = p.alt;
+        cap.textContent = p.nextElementSibling ? p.nextElementSibling.textContent : "";
+        box.classList.add("active");
     };
-
-    closeBtn.addEventListener('click', closeLightbox);
-
-    lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox) {
-            closeLightbox();
-        }
+    photos.forEach((p, i) => {
+        p.addEventListener("click", () => show(i));
+        p.addEventListener("keydown", (e) => { if (e.key === "Enter") show(i); });
     });
-
-    window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && lightbox.classList.contains('active')) {
-            closeLightbox();
-        }
+    if (photos.length > 1) {
+        [["prev", "‹", -1, "Foto anterior"], ["next", "›", 1, "Próxima foto"]].forEach(([c, t, d, label]) => {
+            const b = document.createElement("button");
+            b.className = `lb-nav lb-${c}`; b.textContent = t; b.setAttribute("aria-label", label);
+            b.addEventListener("click", (e) => { e.stopPropagation(); show(cur + d); });
+            box.appendChild(b);
+        });
+    }
+    document.querySelector(".lightbox-close").addEventListener("click", close);
+    box.addEventListener("click", (e) => { if (e.target === box) close(); });
+    box.addEventListener("touchstart", (e) => { startX = e.changedTouches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 50 && photos.length > 1) show(cur + (dx < 0 ? 1 : -1));
+    });
+    window.addEventListener("keydown", (e) => {
+        if (!box.classList.contains("active")) return;
+        if (e.key === "Escape") close();
+        if (e.key === "ArrowRight" && photos.length > 1) show(cur + 1);
+        if (e.key === "ArrowLeft" && photos.length > 1) show(cur - 1);
     });
 }
 
-// INICIALIZAÇÃO DE TODAS AS FUNÇÕES
+/* ---------- INICIALIZAÇÃO ---------- */
+setupTheme();
 setupLetters();
 setupReason();
-setupTheme();
 setupCassette();
 setupReveal();
+setupToTop();
+setupAlbums();
 setupLightbox();
 
 const petalBtn = $("#petalButton");
-if (petalBtn) {
-    petalBtn.addEventListener("click", () => {
-        petals();
-        showToast("Um abraço virtual, daqueles demorados.");
-    });
-}
+if (petalBtn) petalBtn.addEventListener("click", () => { petals(); showToast("Um abraço virtual, daqueles demorados."); });
 
 updateTimer();
 updateCapsule();
+checkAnniversary();
 setInterval(updateTimer, 1000);
-setInterval(updateCapsule, 60000);
+updateCapsule.timer = setInterval(updateCapsule, 30000);
 
-// Easter Egg
-let secretCode = "";
-const targetCode = "teamo";
+/* Easter egg: digite "teamo" */
+let secret = "";
 window.addEventListener("keydown", (e) => {
-    secretCode += e.key.toLowerCase();
-    if (secretCode.length > targetCode.length) {
-        secretCode = secretCode.slice(1);
-    }
-    if (secretCode === targetCode) {
-        petals();
-        showToast("Você achou o segredo. Eu te amo muito!");
-        secretCode = "";
-    }
+    if (!e.key || e.key.length !== 1) return;
+    secret = (secret + e.key.toLowerCase()).slice(-5);
+    if (secret === "teamo") { petals(); showToast("Você achou o segredo. Eu te amo muito!"); secret = ""; }
 });

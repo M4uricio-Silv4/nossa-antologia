@@ -9,13 +9,13 @@ const CONFIG = {
 
 <p>Talvez você imagine que eu tenha planejado e acertado de primeira, que escrevi essas palavras rapidinho, no nosso primeiro ano juntos. Nadaaaaaa. Na verdade é que elas nasceram ao longos de semanas ainda. Nasceram de meses atrás, quando ainda era junho e eu estava sentado na frente do computador, tentando programar essa página. Mesmo que de pouquinho em pouquinho. Na real, até acho que ainda posso tá escrevendo no futuro. Até essa cápsula finalmente abrir.</p>
 
-<p>Mas sendo honesto aqui, eu travei com minha ideia. Afinal, é uma cápsula do tempo. Que tem uma contagem regressiva para abrir. Então que tipo de coisas eu poderia escrever além do que já escrevi outras vezes e ainda outras nesse mesmo site?? Rapaz...complicado isso aí, viu?</p>
+<p>Mas sendo honesto aqui, eu travei com minha ideia. Afinal, é uma cápsula do tempo. Que tem uma contagem regressiva para abrir. Então que tipo de coisas eu poderia escrever além do que já escrevi outras vezes e ainda outras nesse mesmo site?? Complicado isso aíkkkkk</p>
 
-<p>Passei muuuuito tempo olhando para uma tela, escrevendo palavras, apagando frases, reescrevendo outras, procurando um jeito de resumir um ano inteiro em algumas linhas. Mas eu queria mesmo resumir? Eu tava sem ideias. Parecia impossível. Quanto mais eu tentava encontrar ideias e as palavras perfeitas, mais elas escapavam de mim. Ou melhor dizendo, sequer apareciam na minha mente.</p>
+<p>Passei muuuuito tempo olhando para uma tela, escrevendo palavras, apagando frases, reescrevendo outras, procurando um jeito de, sei lá, "resumir" um ano inteiro em algumas linhas. Mas eu queria mesmo resumir? Eu tava sem ideias. Parecia impossível. Quanto mais eu tentava encontrar ideias e as palavras perfeitas, mais elas escapavam de mim. Ou melhor dizendo, sequer apareciam na minha mente.</p>
 
-<p>Então eu percebi uma coisa. E aqui estou agora. Tentando escrever para um futuro que eu ainda não conheço. Um futuro onde eu sequer tenho certeza do amanhã.</p>
+<p>Então eu percebi uma coisa. E aqui estou agora. Depois de sei lá quantas tentativas e tempo. Tentando escrever para um futuro que eu ainda não conheço. Um futuro onde eu sequer tenho certeza do amanhã.</p>
 
-<p>Como eu posso descrever exatamente quem seríamos hoje? Como eu poderia adivinhar tudo o que viveríamos até chegar aqui?</p>
+<p>Como eu posso descrever exatamente quem seríamos hoje? Como eu poderia adivinhar tudo o que viveríamos até chegar aqui? Agora?</p>
 
 <p>Simples.</p>
 
@@ -63,7 +63,7 @@ const CONFIG = {
 
 <p>A verdade de que, muito antes deste dia chegar, muito antes mesmo desse futuro chegar, eu já tinha certeza de que, quando ele finalmente chegasse...</p>
 
-<p>Eu estaria ainda mais apaixonado pela mesma mulher que me fez acreditar tanto no futuro a ponto de escrever uma carta para ele</p>
+<p>Eu estaria ainda mais apaixonado pela mesma mulher que me fez acreditar tanto no futuro a ponto de escrever uma carta para ele.</p>
         
         <br>
         

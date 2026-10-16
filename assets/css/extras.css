@@ -1,0 +1,597 @@
+/* Carregue DEPOIS do style.css. Só acrescenta/corrige; não apaga nada seu. */
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap");
+
+/* Fundo sem depender de imagem externa (Unsplash) */
+body {
+    background:
+        radial-gradient(circle at 10% 20%, rgba(232, 180, 184, .4) 0%, transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(155, 178, 145, .3) 0%, transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(168, 199, 205, .35) 0%, transparent 55%),
+        radial-gradient(circle at 80% 90%, rgba(252, 235, 182, .4) 0%, transparent 40%),
+        linear-gradient(180deg, #F5EDE3, #FAF4ED);
+    background-attachment: fixed;
+}
+
+body.is-night {
+    background:
+        radial-gradient(circle at 20% 30%, rgba(252, 235, 182, .12) 0%, transparent 55%),
+        radial-gradient(circle at 80% 70%, rgba(168, 199, 205, .08) 0%, transparent 50%),
+        radial-gradient(circle at 50% 10%, rgba(232, 180, 184, .05) 0%, transparent 45%),
+        linear-gradient(180deg, #2C3540, #181D24);
+    background-attachment: fixed;
+}
+
+/* Cartas: classes no lugar de estilos inline */
+.letter-date {
+    text-align: right;
+    font-size: .85rem;
+    color: var(--wine);
+    margin: 0 0 16px;
+    letter-spacing: 2px;
+}
+
+.letter-sign {
+    text-align: right;
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    color: var(--wine);
+    margin: 16px 0 0;
+}
+
+.letter-body .accent {
+    color: var(--wine);
+}
+
+.letter-body .caps {
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.letter-body p {
+    margin: 0 0 1em;
+}
+
+.letter {
+    margin-bottom: 16px;
+}
+
+.center-action {
+    text-align: center;
+    margin-top: 40px;
+}
+
+.time-note {
+    margin: 22px 0 0;
+    color: var(--muted);
+    text-align: center;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.3rem;
+}
+
+/* Cápsula aberta */
+.capsule.opened {
+    grid-template-columns: 1fr;
+}
+
+.capsule.opened .capsule-mark,
+.capsule.opened .capsule-count {
+    display: none;
+}
+
+.capsule.opened .capsule-state {
+    font-size: 1.1rem;
+    line-height: 1.9;
+}
+
+.capsule.opened .capsule-state p {
+    margin: 0 0 1.1em;
+}
+
+.capsule.opened .capsule-state p:last-child {
+    margin-bottom: 0;
+}
+
+/* Voltar ao topo */
+.to-top {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 60;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--wine);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+    font-size: 1.2rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.to-top.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+}
+
+/* Foco visível para quem navega com teclado */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+.playlist-list li:focus-visible {
+    outline: 2px solid var(--rose);
+    outline-offset: 3px;
+}
+
+/* Respeita quem pede menos movimento */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Se o JavaScript falhar, o conteúdo continua visível */
+.no-js .reveal {
+    opacity: 1;
+    transform: none;
+}
+
+@media (max-width: 520px) {
+    .time-note {
+        font-size: 1.1rem;
+    }
+}
+
+/* Álbuns: setas do lightbox e legenda vazia */
+.lb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(252, 235, 182, .35);
+    background: rgba(44, 53, 64, .55);
+    color: #FCEBB6;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.lb-prev {
+    left: 14px;
+}
+
+.lb-next {
+    right: 14px;
+}
+
+.photo-item figcaption:empty {
+    display: none;
+}
+
+.photo-item img:focus-visible {
+    outline: 2px solid var(--rose);
+    outline-offset: -2px;
+}
+
+
+/* =====================================================================
+   CAMADA VISUAL: "diário de papel sob luz de abajur"
+   Fotos coladas com fita, cartas pautadas, calendário de destacar,
+   bilhete amarelo e lacre de cera. Só CSS: nenhum HTML/JS mudou.
+   ===================================================================== */
+:root {
+    --hand: "Caveat", "Segoe Script", cursive;
+    --sheet: rgba(255, 251, 243, .86);
+    --frame: #FFFBF4;
+    --rule: rgba(168, 199, 205, .55);
+    --margin: rgba(214, 110, 122, .4);
+    --mark: rgba(252, 235, 182, .9);
+    --hand-ink: #6A8761;
+}
+
+body.is-night {
+    --sheet: rgba(44, 53, 64, .82);
+    --frame: #EFE5D4;
+    --rule: rgba(252, 235, 182, .1);
+    --margin: rgba(232, 180, 184, .3);
+    --mark: rgba(232, 180, 184, .28);
+    --hand-ink: #B9CFAE;
+}
+
+::selection {
+    background: var(--gold);
+    color: #4A586E;
+}
+
+/* Textura de papel sobre tudo (granulado leve) */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    opacity: .22;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body.is-night::before {
+    opacity: .12;
+}
+
+/* Tipografia: manuscrito para o que é "escrito à mão" */
+.eyebrow {
+    font-family: var(--hand);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--hand-ink);
+    line-height: 1;
+}
+
+.section-title h2 {
+    font-weight: 500;
+    letter-spacing: -.02em;
+}
+
+.letter-date {
+    font-family: var(--hand);
+    font-size: 1.4rem;
+    letter-spacing: 0;
+}
+
+.letter-sign,
+.signature {
+    font-family: var(--hand);
+    font-weight: 700;
+}
+
+.letter-sign {
+    font-size: 2.1rem;
+}
+
+.signature {
+    font-size: clamp(3.4rem, 10vw, 7.5rem);
+}
+
+/* Título com marca-texto desenhado na entrada */
+h1 {
+    display: inline;
+    line-height: 1.1;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    background: linear-gradient(transparent 62%, var(--mark) 62% 90%, transparent 90%) no-repeat left / 100% 100%;
+    animation: mark 1.3s .5s cubic-bezier(.6, 0, .2, 1) backwards;
+}
+
+@keyframes mark {
+    from {
+        background-size: 0% 100%;
+    }
+}
+
+/* Fita adesiva (washi) reutilizável */
+.hero-photo::before,
+.reason-panel::before {
+    content: "";
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    width: 118px;
+    height: 30px;
+    margin-left: -59px;
+    z-index: 5;
+    rotate: -3deg;
+    background: repeating-linear-gradient(135deg, rgba(252, 235, 182, .92) 0 7px, rgba(250, 222, 150, .8) 7px 14px);
+    box-shadow: 0 2px 6px rgba(139, 94, 60, .18);
+}
+
+/* Hero: foto revelada como impressão na mesa */
+.hero-photo {
+    overflow: visible;
+    border: 12px solid var(--frame);
+    border-radius: 4px;
+    rotate: 1.6deg;
+    background: var(--frame);
+    animation: drop .9s .15s cubic-bezier(.2, .9, .3, 1.2) backwards;
+}
+
+.hero-photo img,
+.hero-photo::after {
+    border-radius: 0;
+}
+
+@keyframes drop {
+    from {
+        opacity: 0;
+        transform: translateY(-26px) rotate(-6deg);
+    }
+}
+
+/* Calendário de destacar: cada unidade do tempo é uma folha */
+.time-box {
+    position: relative;
+    border-radius: 6px 6px 26px 26px;
+    background: var(--sheet);
+    padding-top: 40px;
+    text-align: center;
+    justify-items: center;
+}
+
+.time-box::before,
+.time-box::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 18px;
+    border-radius: 6px 6px 0 0;
+}
+
+.time-box::before {
+    background: linear-gradient(90deg, var(--rose), #D89AA1);
+}
+
+.time-box::after {
+    background: radial-gradient(circle at 24% 50%, var(--soft) 0 4px, transparent 5px), radial-gradient(circle at 76% 50%, var(--soft) 0 4px, transparent 5px);
+}
+
+.time-box:nth-child(odd) {
+    rotate: -.9deg;
+}
+
+.time-box:nth-child(even) {
+    rotate: .9deg;
+}
+
+/* Bilhete amarelo no "um motivo por vez" */
+.reason-panel {
+    position: relative;
+    border: 0;
+    backdrop-filter: none;
+    border-radius: 3px 3px 44px 3px;
+    rotate: -.7deg;
+    background: linear-gradient(180deg, #FFF3C8, #FCEBB6);
+    box-shadow: 0 18px 40px rgba(139, 94, 60, .18);
+}
+
+.reason-panel .reason-text {
+    color: #4A586E;
+}
+
+.reason-panel .btn.primary {
+    background: #FFFBF4;
+}
+
+/* Cartas: folhas pautadas com margem vermelha */
+.letter {
+    border-radius: 4px;
+    background: var(--sheet);
+    transition: rotate 400ms ease;
+}
+
+.letter:nth-child(odd):not(.open) {
+    rotate: -.5deg;
+}
+
+.letter:nth-child(even):not(.open) {
+    rotate: .4deg;
+}
+
+.letter button {
+    font-family: var(--serif);
+    font-size: 1.55rem;
+    font-weight: 600;
+    color: var(--wine);
+}
+
+.letter-body {
+    opacity: 1;
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    line-height: 2rem;
+    background: linear-gradient(90deg, transparent 52px, var(--margin) 52px 53px, transparent 53px),
+        repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--rule) calc(2rem - 1px) 2rem);
+}
+
+.letter-body p {
+    margin: 0 0 2rem;
+    line-height: 2rem;
+}
+
+.letter.open .letter-body {
+    padding: 0 28px 12px 72px;
+}
+
+.letter-body .letter-date {
+    margin: 0 0 2rem;
+}
+
+/* Galeria: polaroids */
+.memory,
+.photo-item {
+    border: 10px solid var(--frame);
+    border-radius: 4px;
+    background: var(--frame);
+    backdrop-filter: none;
+    transition: rotate 400ms ease, transform 400ms ease, box-shadow 400ms ease;
+}
+
+.memory:nth-child(1) {
+    rotate: -1.3deg;
+}
+
+.memory:nth-child(2) {
+    rotate: 1.2deg;
+}
+
+.memory:nth-child(3) {
+    rotate: -.8deg;
+}
+
+.memory:hover {
+    rotate: 0deg;
+    transform: translateY(-5px);
+}
+
+.memory::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 96px;
+    height: 24px;
+    margin-left: -48px;
+    z-index: 3;
+    rotate: -2deg;
+    background: repeating-linear-gradient(135deg, rgba(252, 235, 182, .85) 0 7px, rgba(250, 222, 150, .7) 7px 14px);
+}
+
+.photo-item:nth-child(3n+1) {
+    rotate: -1deg;
+}
+
+.photo-item:nth-child(3n+2) {
+    rotate: .8deg;
+}
+
+.photo-item:nth-child(3n) {
+    rotate: -.4deg;
+}
+
+.photo-item:hover {
+    rotate: 0deg;
+}
+
+.photo-item img {
+    border-bottom: 0;
+}
+
+.photo-item figcaption {
+    font-family: var(--hand);
+    font-size: 1.45rem;
+    font-style: normal;
+    color: #6B5440;
+    padding: 12px 8px 6px;
+}
+
+/* Álbuns: pilhas de papel */
+.album-card {
+    border-radius: 8px;
+    transition: rotate 400ms ease, transform 400ms cubic-bezier(.175, .885, .32, 1.275), box-shadow 300ms ease;
+    box-shadow: 7px 7px 0 -1px var(--frame), 7px 7px 0 0 var(--line), 14px 14px 0 -1px var(--sheet), 14px 14px 0 0 var(--line), var(--shadow);
+}
+
+.album-card:nth-child(odd) {
+    rotate: -.7deg;
+}
+
+.album-card:nth-child(even) {
+    rotate: .6deg;
+}
+
+.album-card:hover {
+    rotate: 0deg;
+}
+
+/* Poema: sai da caixa, vira respiro entre as páginas */
+#poema .panel {
+    position: relative;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+#poema .panel::before {
+    content: "\201C";
+    position: absolute;
+    top: -34px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--serif);
+    font-size: 12rem;
+    line-height: 1;
+    color: var(--rose);
+    opacity: .4;
+    pointer-events: none;
+}
+
+#poema .panel::after {
+    content: "";
+    position: absolute;
+    inset: -20px 4%;
+    z-index: -1;
+    filter: blur(10px);
+    background: radial-gradient(ellipse at 28% 40%, rgba(232, 180, 184, .32), transparent 60%), radial-gradient(ellipse at 76% 62%, rgba(168, 199, 205, .32), transparent 60%);
+}
+
+/* Cápsula: envelope com lacre de cera */
+.capsule-mark {
+    position: relative;
+    border-radius: 6px;
+    outline: 2px dashed rgba(245, 237, 227, .55);
+    outline-offset: -14px;
+}
+
+.capsule-mark::before {
+    content: "\2661";
+    position: absolute;
+    top: 30px;
+    left: 32px;
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 1.9rem;
+    color: rgba(255, 255, 255, .92);
+    background: radial-gradient(circle at 35% 30%, #E39AA1, #A9505A 70%);
+    box-shadow: 0 6px 14px rgba(120, 40, 50, .35), inset 0 -3px 6px rgba(0, 0, 0, .18);
+}
+
+@media (max-width: 600px) {
+
+    .photo-item,
+    .memory {
+        border-width: 7px;
+        border-radius: 3px;
+    }
+
+    .photo-item figcaption {
+        font-size: 1.2rem;
+        padding: 8px 4px 4px;
+    }
+
+    .letter.open .letter-body {
+        padding: 0 20px 12px 56px;
+    }
+
+    .letter-body {
+        font-size: 1.15rem;
+        background-position: -10px 0, 0 0;
+    }
+
+    .letter button {
+        font-size: 1.3rem;
+    }
+}
